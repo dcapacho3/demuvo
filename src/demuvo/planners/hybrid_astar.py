@@ -268,14 +268,18 @@ def _change(last, move) -> float:
 
 
 def _coarse(costmap: Costmap, blocked) -> tuple[np.ndarray, int]:
-    """The free cells of the search's grid, and how many costmap cells one covers."""
+    """The open cells of the search's grid, and how many costmap cells one covers.
+
+    A cell is open when any costmap cell in it is free, so a passage one costmap cell
+    wide stays open; the arcs themselves are checked on the costmap cells.
+    """
     step = max(1, round(CELL / costmap.resolution))
     rows, cols = blocked.shape
     height, width = -(-rows // step), -(-cols // step)
     padded = np.ones((height * step, width * step), bool)
     padded[:rows, :cols] = blocked
     covered = padded.reshape((height, step, width, step))
-    return ~covered.any(axis=(1, 3)), step
+    return ~covered.all(axis=(1, 3)), step
 
 
 def _distance_to(costmap: Costmap, blocked, goal_xy) -> dict:

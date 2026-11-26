@@ -220,3 +220,15 @@ def test_points_past_any_edge_of_the_map_are_not_clear():
         [[1.05, 1.05]],
     ):
         assert planner._clear(np.array(points)) is None  # pylint: disable=protected-access
+
+
+def test_a_gap_one_costmap_cell_wide_does_not_close_the_search():
+    """On a 0.05 m costmap a one-cell gap in a wall is still a way through."""
+    data = np.zeros((40, 80), np.uint8)
+    data[:, 40:42] = LETHAL
+    data[20, 40:42] = 0
+    planner = HybridAStar(turning_radius=0.3)
+    planner.configure(Costmap(data, 0.05))
+    path = planner.plan(pose(0.5, 1.025), pose(3.5, 1.7))
+    assert len(path) > 2
+    assert path[-1] == pytest.approx((3.5, 1.7, 0.0))
