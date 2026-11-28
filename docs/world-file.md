@@ -182,7 +182,7 @@ as `StraightLine` and `AStar` do not. `HybridAStar` (`demuvo.planners:HybridASta
 the planner for a car among obstacles: it searches poses over the costmap with arcs of
 `turning_radius`, so the path goes round what the map shows and bends no tighter than the
 car can steer, and it ends on the goal pose. `allow_reversing` lets it back up, as
-`ReedsShepp` does. `cost_weight` keeps it off walls, `reverse_penalty` makes a metre
+`ReedsShepp` does. `cost_weight` (0 by default) keeps it off walls, at the price of a longer search through narrow gaps; `reverse_penalty` makes a metre
 backward dearer than one forward, and `max_expansions` stops a search that finds
 nothing. A start in a blocked cell gives no path, since no arc may leave it.
 

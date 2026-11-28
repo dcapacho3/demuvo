@@ -14,7 +14,7 @@ which, if the costmap shows it clear, gives the exact goal pose and heading.
 
 A pose whose cell has cost `INSCRIBED` or more is blocked, as for `AStar`. An arc
 costs its length times `1 + cost_weight * cost / MAX_NON_OBSTACLE`, with the mean
-cost along it, so the path keeps off walls.
+cost along it; `cost_weight` is 0 by default, so an arc costs its length alone.
 """
 
 from __future__ import annotations
@@ -69,6 +69,9 @@ class HybridAStar:
         allow_reversing: lets the path back up, as a Reeds-Shepp path does; off,
             it drives forward only, as a Dubins path does.
         cost_weight: how much a cell's cost raises the price of a step, 0 or more.
+            At 0 the path may run close to the inflated walls, as the arcs still
+            clear every blocked cell; a higher weight keeps it off them, but a car
+            then searches long for the narrow gap of a doorway.
         reverse_penalty: how many times dearer a metre backward is than one
             forward, 1 or more.
         spacing: distance between the points of the path, in metres.
@@ -77,7 +80,7 @@ class HybridAStar:
 
     turning_radius: float = 0.6
     allow_reversing: bool = False
-    cost_weight: float = 2.0
+    cost_weight: float = 0.0
     reverse_penalty: float = 2.0
     spacing: float = 0.05
     max_expansions: int = 20000

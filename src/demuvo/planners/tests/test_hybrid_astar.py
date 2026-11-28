@@ -232,3 +232,22 @@ def test_a_gap_one_costmap_cell_wide_does_not_close_the_search():
     path = planner.plan(pose(0.5, 1.025), pose(3.5, 1.7))
     assert len(path) > 2
     assert path[-1] == pytest.approx((3.5, 1.7, 0.0))
+
+
+def test_a_car_finds_its_way_through_the_doors_of_a_generated_rooms_map():
+    """By default the search is not led off by the cost beside each door."""
+    # pylint: disable=import-outside-toplevel
+    from demuvo.costmap.build import build_costmaps
+    from demuvo.generate import STYLES, Clearance, pair_world
+
+    maker, draw = STYLES["rooms"]
+    world = pair_world(draw((20.0, 14.0), 7, maker(), Clearance(radius=0.3)), 7, 0.3)
+    costmap = build_costmaps(world)[world.robots[0].name]
+    start, goal = world.robots[0].pose.translation, world.tasks[-1].goal.translation
+    heading = math.atan2(goal[1] - start[1], goal[0] - start[0])
+    planner = HybridAStar()
+    planner.configure(costmap)
+    path = planner.plan(
+        pose(start[0], start[1], heading), pose(goal[0], goal[1], heading)
+    )
+    assert len(path) > 2
