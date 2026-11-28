@@ -64,6 +64,16 @@ def test_a_clear_path_ahead_drives_forward_and_straight():
     assert x > 2.3 and abs(y - 3.0) < 0.02 and abs(yaw) < 0.05
 
 
+def test_a_path_into_rising_cost_is_driven_not_crawled():
+    """Cost climbs from 0 to 150 over 0.3 m ahead, as by a narrow gap: drive on."""
+    resolution, cells, origin = 0.05, 60, (1.5, 1.5)
+    x = origin[0] + (np.arange(cells) + 0.5) * resolution
+    ramp = np.clip((x - 2.0) / 0.3, 0.0, 1.0) * 150
+    costmap = Costmap(np.tile(ramp.astype(np.uint8), (cells, 1)), resolution, origin)
+    pose = drive(DWB(), look((1.8, 3.0, 0.0), (4.2, 3.0, 0.0), costmap=costmap), 120)
+    assert pose.xyt[0] > 4.0
+
+
 def test_the_speed_grows_no_faster_than_the_acceleration_limit():
     """From rest the first command is at most acc_lim_x * dt."""
     command = DWB(acc_lim_x=1.0).command(look((1.5, 3.0, 0.0), (4.5, 3.0, 0.0)))

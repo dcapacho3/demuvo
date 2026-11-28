@@ -130,7 +130,8 @@ class DWB:  # pylint: disable=too-many-instance-attributes
         vtheta_samples: how many turn rates it tries.
         sim_time: how far ahead each trajectory is rolled out, in seconds.
         time_granularity: seconds between two checked points of a trajectory.
-        obstacle_scale: weight of the mean cost along a trajectory, 0 to 1.
+        obstacle_scale: weight of the mean cost along a trajectory, 0 to 1;
+            at 0.1 a trajectory of full cost weighs as 10 cm of path.
         path_dist_scale: weight per metre from the trajectory's end to the path.
         goal_dist_scale: weight per metre from the trajectory's end to the
             local goal.
@@ -173,7 +174,10 @@ class DWB:  # pylint: disable=too-many-instance-attributes
     vtheta_samples: int = 20
     sim_time: float = 1.0
     time_granularity: float = 0.05
-    obstacle_scale: float = 2.0
+    # Small next to the distance critics, so cost only breaks ties: near 1, the mean
+    # cost a trajectory gains as it enters the inflation by a narrow gap outweighs
+    # the path it gains, so the slowest one wins and the robot crawls.
+    obstacle_scale: float = 0.1
     path_dist_scale: float = 1.0
     goal_dist_scale: float = 1.0
     path_align_scale: float = 1.0

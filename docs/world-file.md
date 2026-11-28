@@ -226,7 +226,9 @@ rolls each pair forward for `sim_time` seconds, a point every `time_granularity`
 scores each trajectory on the robot's local costmap, the one built from its scans:
 
 - a trajectory that comes within a cell of a cost of 253 or more is thrown out, and the
-  others pay `obstacle_scale` times the mean cost they cross;
+  others pay `obstacle_scale` (0.1) times the mean cost they cross, from 0 to 1, so
+  cost only breaks ties between trajectories that get as far; a larger weight makes the
+  robot crawl or stop where a narrow gap's cost rises ahead of it;
 - `path_dist_scale` per metre from the trajectory's end to the path, and
   `goal_dist_scale` per metre of path left from there;
 - `path_align_scale` and `goal_align_scale`: the same, for a point
