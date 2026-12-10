@@ -9,6 +9,7 @@ from robomath import Transform2D
 
 from demuvo import AStar, Costmap
 from demuvo.costmap import INSCRIBED, LETHAL
+from demuvo.planners import Dijkstra
 
 
 def pose(x, y, yaw=0.0):
@@ -218,3 +219,70 @@ def test_a_tolerance_too_small_gives_no_path_and_says_so(caplog):
         "AStar: the goal cell (10, 25) is blocked (cost 254) and no free cell "
         "lies within 0.10 m of it"
     ]
+
+
+def length(path):
+    """The length of a path in metres."""
+    return np.hypot(*np.diff(path[:, :2], axis=0).T).sum()
+
+
+def walled():
+    """A grid with a wall that has a gap at one end."""
+    data = grid()
+    data[:25, 25] = LETHAL
+    return data
+
+
+def test_expansions_count_the_cells_looked_round_and_add_up_over_plans():
+    """The count grows by each plan's work, and a plan with no path counts too."""
+    planner = AStar()
+    planner.configure(Costmap(walled(), 0.1))
+    assert planner.expansions == 0
+    planner.plan(pose(0.55, 0.55), pose(4.55, 0.55))
+    first = planner.expansions
+    assert first > 0
+    planner.plan(pose(0.55, 0.55), pose(4.55, 0.55))
+    assert planner.expansions == 2 * first
+    shut = grid()
+    shut[:, 25] = LETHAL
+    planner.configure(Costmap(shut, 0.1))
+    before = planner.expansions
+    assert len(planner.plan(pose(0.55, 0.55), pose(4.55, 0.55))) == 0
+    assert planner.expansions > before
+
+
+def test_dijkstra_finds_the_same_cost_as_a_star_and_looks_at_more_cells():
+    """With no estimate the search spreads in rings, so it expands more cells."""
+    data = walled()
+    results = {}
+    for name, planner in (("astar", AStar()), ("dijkstra", Dijkstra())):
+        planner.configure(Costmap(data, 0.1))
+        path = planner.plan(pose(0.55, 0.55), pose(4.55, 0.55))
+        results[name] = (length(path), planner.expansions)
+    assert results["dijkstra"][0] == pytest.approx(results["astar"][0])
+    assert results["dijkstra"][1] > results["astar"][1]
+
+
+def test_a_larger_weight_looks_at_fewer_cells_and_may_cost_more():
+    """Weight 5 expands fewer cells than weight 1 and never beats its cost."""
+    results = {}
+    for weight in (1.0, 5.0):
+        planner = AStar(heuristic_weight=weight, cost_weight=0.0)
+        planner.configure(Costmap(walled(), 0.1))
+        path = planner.plan(pose(0.55, 0.55), pose(4.55, 0.55))
+        results[weight] = (length(path), planner.expansions)
+    assert results[5.0][1] < results[1.0][1]
+    assert results[5.0][0] >= results[1.0][0] - 1e-9
+
+
+def test_a_negative_weight_is_refused():
+    """The weight is checked like the other numbers."""
+    with pytest.raises(ValueError, match="heuristic_weight"):
+        AStar(heuristic_weight=-1.0)
+
+
+def test_dijkstra_has_no_weight_to_set():
+    """The weight is fixed at 0, and the class takes only the other settings."""
+    assert Dijkstra().heuristic_weight == 0.0
+    with pytest.raises(TypeError):
+        Dijkstra(heuristic_weight=1.0)  # pylint: disable=unexpected-keyword-arg

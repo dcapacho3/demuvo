@@ -333,6 +333,7 @@ def test_a_combo_that_is_a_choice_lists_the_friendly_names():
     assert isinstance(box, Combo) and box.items == [
         "Straight line",
         "A*",
+        "Dijkstra",
         "Dubins",
         "Reeds-Shepp",
         "Hybrid A*",

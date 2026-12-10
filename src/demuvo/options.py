@@ -38,6 +38,7 @@ NO_CONTROLLER = "none (driven from outside)"
 _PLANNERS = {
     "Straight line": DEFAULT_PLANNER,
     "A*": "demuvo.planners:AStar",
+    "Dijkstra": "demuvo.planners:Dijkstra",
     "Dubins": "demuvo.planners:Dubins",
     "Reeds-Shepp": "demuvo.planners:ReedsShepp",
     "Hybrid A*": "demuvo.planners:HybridAStar",
@@ -179,7 +180,8 @@ def summary_of_choice(field: str, spec) -> str:
 def _fields(cls) -> list[Setting]:
     """The settings of a class: a dataclass's fields, else its `__init__` arguments.
 
-    Only numbers and switches that have a default are listed. A setting that
+    Only numbers and switches that have a default are listed, and a dataclass
+    field with `init=False`, such as a counter, is not a setting. A setting that
     starts with an underscore, or that is something else (a costmap handed in
     later), is not for a form.
     """
@@ -187,7 +189,7 @@ def _fields(cls) -> list[Setting]:
         raw = [
             (f.name, f.type, f.default)
             for f in dataclasses.fields(cls)
-            if f.default is not dataclasses.MISSING
+            if f.init and f.default is not dataclasses.MISSING
         ]
     else:
         raw = [
@@ -230,7 +232,7 @@ def arguments_of(path: str | None) -> tuple[str, ...]:
         return ()
     cls = class_of(path)
     if dataclasses.is_dataclass(cls):
-        return tuple(f.name for f in dataclasses.fields(cls))
+        return tuple(f.name for f in dataclasses.fields(cls) if f.init)
     return tuple(inspect.signature(cls).parameters)
 
 

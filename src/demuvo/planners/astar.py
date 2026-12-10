@@ -49,11 +49,21 @@ class AStar:
         tolerance: how far from a blocked goal, in metres, the path may end; 0 or
             more. The default 0 gives no path to a blocked goal, so a result never
             hides that the goal was out of reach.
+        heuristic_weight: how much the search trusts its estimate of the distance
+            left, 0 or more. 1 is A*, which finds the cheapest path. 0 is
+            Dijkstra's search, which finds the same path but looks at cells in
+            every direction. Above 1 it looks at fewer cells and may return a
+            path dearer than the cheapest.
+        expansions: how many cells the search has taken from its queue and
+            looked round, summed over every plan so far. It measures the work
+            of a search apart from the time Python takes.
     """
 
     connectivity: int = 8
     cost_weight: float = 2.0
     tolerance: float = 0.0
+    heuristic_weight: float = 1.0
+    expansions: int = field(default=0, init=False, compare=False)
     _costmap: Costmap | None = field(
         default=None, init=False, repr=False, compare=False
     )
@@ -62,7 +72,7 @@ class AStar:
         """Check the settings."""
         if self.connectivity not in (4, 8):
             raise ValueError(f"connectivity must be 4 or 8, got {self.connectivity!r}")
-        check_not_negative(self, "cost_weight", "tolerance")
+        check_not_negative(self, "cost_weight", "tolerance", "heuristic_weight")
 
     def configure(self, costmap: Costmap | None) -> None:
         """Take the costmap to search.
@@ -170,6 +180,7 @@ class AStar:
             for dr, dc in steps
         ]
         gap = _DIAGONAL_GAP if self.connectivity == 8 else 0.0
+        scale = resolution * self.heuristic_weight
         goal_row, goal_col = last
         goal = goal_row * cols + goal_col
         start = first[0] * cols + first[1]
@@ -179,15 +190,18 @@ class AStar:
         # (estimate, distance still to go, order found, cell, row, column): a tie goes
         # to the cell nearer the goal, then to the one found first, so a run repeats.
         far = abs(first[0] - goal_row), abs(first[1] - goal_col)
-        h0 = resolution * (sum(far) + gap * min(far))
+        h0 = scale * (sum(far) + gap * min(far))
         queue = [(h0, h0, 0, start, first[0], first[1])]
         found = 1
+        popped = 0
         while queue:
             estimate, remaining, _, cell, row, col = heapq.heappop(queue)
             here = best[cell]
             if estimate - remaining > here + 1e-9:
                 continue  # a cheaper way to this cell was found after this entry
+            popped += 1
             if cell == goal:
+                self.expansions += popped
                 return _trace(came_from, cell, cols)
             for offset, dr, dc, length, corner in moves:
                 r, c = row + dr, col + dc
@@ -203,9 +217,10 @@ class AStar:
                     best[ahead] = cost
                     came_from[ahead] = cell
                     far_r, far_c = abs(r - goal_row), abs(c - goal_col)
-                    h = resolution * (far_r + far_c + gap * min(far_r, far_c))
+                    h = scale * (far_r + far_c + gap * min(far_r, far_c))
                     heapq.heappush(queue, (cost + h, h, found, ahead, r, c))
                     found += 1
+        self.expansions += popped
         return None
 
 
@@ -216,3 +231,15 @@ def _trace(came_from, cell, cols):
         path.append(divmod(cell, cols))
         cell = came_from[cell]
     return path[::-1]
+
+
+@dataclass
+class Dijkstra(AStar):
+    """Dijkstra's search: `AStar` with no estimate of the distance left.
+
+    It finds the same cheapest path as `AStar` and looks at far more cells to do
+    it, since it spreads in rings from the start. That is what `expansions`
+    shows when the two plan on one map.
+    """
+
+    heuristic_weight: float = field(default=0.0, init=False)

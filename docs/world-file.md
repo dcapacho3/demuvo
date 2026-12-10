@@ -166,7 +166,15 @@ settings go in `planner_params`:
 - `cost_weight`: 2.0 by default, how much cost raises the price of a step; 0 gives the
   shortest path;
 - `tolerance`: 0 by default, in metres. A blocked goal then gives no path. A larger
-  value lets the path end at the nearest free cell within that distance of the goal.
+  value lets the path end at the nearest free cell within that distance of the goal;
+- `heuristic_weight`: 1.0 by default, how far the search trusts its estimate of the
+  distance left. 1 gives the cheapest path; 0 searches in rings from the start; above 1
+  it looks at fewer cells and the path may cost more than the cheapest.
+
+`Dijkstra` (`demuvo.planners:Dijkstra`) is `AStar` with `heuristic_weight` fixed at 0. It
+finds the same cost and looks at more cells. The planner's `expansions` attribute counts
+the cells it has looked round, so two searches compare on work done and not on the time
+Python took; the [metrics file](../README.md#the-metrics-file) has it as a column.
 
 `Dubins` (`demuvo.planners:Dubins`) is the straight-line planner for a car: the
 shortest path that bends no tighter than `turning_radius` (0.6 m; set it no lower than

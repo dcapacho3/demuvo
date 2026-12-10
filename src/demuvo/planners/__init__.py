@@ -9,11 +9,19 @@ demuvo builds the class once for each robot that names it, with the robot's
 `planner_params` as keyword arguments.
 """
 
-from .astar import AStar
+from .astar import AStar, Dijkstra
 from .base import Planner
 from .dubins import Dubins
 from .hybrid_astar import HybridAStar
 from .reeds_shepp import ReedsShepp
 from .straight_line import StraightLine
 
-__all__ = ["AStar", "Dubins", "HybridAStar", "Planner", "ReedsShepp", "StraightLine"]
+__all__ = [
+    "AStar",
+    "Dijkstra",
+    "Dubins",
+    "HybridAStar",
+    "Planner",
+    "ReedsShepp",
+    "StraightLine",
+]

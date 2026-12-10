@@ -217,3 +217,12 @@ def test_the_summary_of_a_choice_is_the_first_sentence_of_the_chosen_class():
     assert options.summary_of_choice("model", spec).startswith("A car-like robot")
     assert options.summary_of_choice("planner", spec).startswith("The shortest")
     assert options.summary_of_choice("smoother", spec) == ""
+
+
+def test_a_field_that_is_not_an_init_argument_is_not_a_setting():
+    """A counter or a fixed value of a planner stays out of its form."""
+    names = [s.name for s in options.settings_of("demuvo.planners:AStar")]
+    assert "heuristic_weight" in names and "expansions" not in names
+    fixed = [s.name for s in options.settings_of("demuvo.planners:Dijkstra")]
+    assert "heuristic_weight" not in fixed and "expansions" not in fixed
+    assert "heuristic_weight" not in options.arguments_of("demuvo.planners:Dijkstra")
