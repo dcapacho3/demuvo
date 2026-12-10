@@ -10,7 +10,7 @@ from . import font, look
 from .inputs import Combo
 from .raster import Canvas, rgba
 from .sprites import render_sprite
-from .widgets import IconButton, Label, Widget, fade, text_baseline
+from .widgets import IconButton, Label, Slider, Widget, fade, text_baseline
 
 # Playback speeds, as multiples of real time.
 SPEEDS = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
@@ -151,12 +151,15 @@ class Pill(Widget):
         on_step: called for one step.
         on_reset: called for a reset.
         on_speed: called with the new speed, a multiple of real time.
+        on_scrub: called with a place from 0 to 1 when the scrubber is dragged;
+            None leaves the scrubber out, as it is for a run that cannot go back.
     """
 
     PAD = 8
+    SCRUB = 160
 
-    def __init__(self, on_play, on_step, on_reset, on_speed) -> None:
-        """Make the pill with its three buttons and its speed choice."""
+    def __init__(self, on_play, on_step, on_reset, on_speed, on_scrub=None) -> None:
+        """Make the pill with its three buttons, its speed choice and a scrubber."""
         super().__init__()
         self.play = IconButton("play", on_play, tooltip="Play (Space)")
         self.step = IconButton("step", on_step, tooltip="Step one control period (S)")
@@ -171,13 +174,24 @@ class Pill(Widget):
         self.clock = START_CLOCK
         self._body_key: tuple[int, int] | None = None
         self._body = None
+        self.scrub = None if on_scrub is None else Slider(0.0, 0.0, 1.0, on_scrub)
         self.add(self.play, self.step, self.reset, self.speed)
-        self.set_rect(0, 0, 4 + 32 * 3 + 6 + 66 + 8 + 66 + 10, 44)
+        extra = 0
+        if self.scrub is not None:
+            self.add(self.scrub)
+            extra = self.SCRUB
+        self.set_rect(0, 0, 4 + 32 * 3 + 6 + 66 + 8 + 66 + 10 + extra, 44)
 
     def set_playing(self, playing: bool) -> None:
         """Show a pause button while playing, and a play button when not."""
         self.play.icon = "pause" if playing else "play"
         self.play.tooltip = "Pause (Space)" if playing else "Play (Space)"
+
+    def set_scrub(self, fraction: float) -> None:
+        """Move the scrubber's handle: 0 is the start of the run, 1 its end."""
+        if self.scrub is not None and self.scrub.value != fraction:
+            self.scrub.value = fraction
+            self.scrub.invalidate()
 
     def set_time(self, seconds: float) -> bool:
         """Show a time as minutes and seconds; True if the text changed."""
@@ -200,6 +214,8 @@ class Pill(Widget):
             button.set_rect(x, self.y + 6, 32, 32)
             x += 32
         self.speed.set_rect(x + 6, self.y + 7, 66, 30)
+        if self.scrub is not None:
+            self.scrub.set_rect(x + 80, self.y + 8, self.SCRUB - 12, 28)
 
     def _shadow(self) -> object:
         """The soft shadow, card and edge, drawn once for the size and kept."""

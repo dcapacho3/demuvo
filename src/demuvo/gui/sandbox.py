@@ -116,7 +116,10 @@ class Sandbox:  # pylint: disable=too-many-public-methods
         self.log_view = LogView(self.session.log, self._clear_log)
         chrome.bottom.add(self.log_view)
         self._toolbar(chrome.toolbar)
-        pill = Pill(self.toggle_play, self.step_once, self.reset_run, self._speed)
+        scrub = self._scrub if self.session.replaying else None
+        pill = Pill(
+            self.toggle_play, self.step_once, self.reset_run, self._speed, scrub
+        )
         self.pane = ScenePane(self.session, pill, PaneActions(self))
         shell.layout.pane = self.pane
         for name, (label, _) in LAYERS.items():
@@ -451,6 +454,9 @@ class Sandbox:  # pylint: disable=too-many-public-methods
             (KEY["r"], False): self.reset_run,
             (KEY["s"], False): self.step_once,
         }
+        if self.session.replaying:  # a recording can go back
+            actions[(KEY["left"], False)] = self.step_back
+            actions[(KEY["right"], False)] = self.step_once
         action = actions.get((key, ctrl))
         if action:
             action()
@@ -887,11 +893,22 @@ class Sandbox:  # pylint: disable=too-many-public-methods
         self.session.step_once()
         self._after_run()
 
+    def step_back(self) -> None:
+        """Go back about one control period in a recording."""
+        self.session.step_back()
+        self._after_run()
+
+    def _scrub(self, fraction: float) -> None:
+        """Go to a place in a recording, from the scrubber."""
+        self.session.scrub(fraction)
+        self._after_run()
+
     def reset_run(self) -> None:
         """End the run and unlock editing."""
         self.session.reset()
         self.pane.pill.set_playing(False)
         self.pane.pill.set_time(0.0)
+        self.pane.pill.set_scrub(0.0)
         self._refresh_lock()
         self.shell.invalidate_all()
 
@@ -899,6 +916,8 @@ class Sandbox:  # pylint: disable=too-many-public-methods
         """Redraw what a step changed: robots, clock, and the lock at the first step."""
         session, pill = self.session, self.pane.pill
         changed = pill.set_time(session.run.time)
+        if session.replaying:
+            pill.set_scrub(session.run.frame / max(1, session.run.frames - 1))
         if self.badge.kind == "edit" and session.run.time > 0:
             self._refresh_lock()
             self.scene_changed()

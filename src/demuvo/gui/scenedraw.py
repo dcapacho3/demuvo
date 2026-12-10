@@ -286,6 +286,11 @@ class SceneDraw:  # pylint: disable=too-many-instance-attributes,too-many-public
             self.refresh_poses()
         return self._actor_poses[name]
 
+    def restart_trails(self) -> None:
+        """Forget the trails and start them at where the robots are now."""
+        self.trails = {r.name: deque(maxlen=TRAIL) for r in self.world.robots}
+        self.record_trails()
+
     def record_trails(self) -> None:
         """Add each robot's place to its trail."""
         self.refresh_poses()

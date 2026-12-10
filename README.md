@@ -137,6 +137,18 @@ With `--seeds N`, `--metrics` writes one file for all the seeds, with the same c
 the same name, and prints its path after the table. It holds every robot of every seed,
 seeds in order; the `seed` column tells the runs apart, and `time_s` is each run's own.
 
+## Recording a run
+
+`demuvo trace WORLD --out run.npz` runs a world with no window, to the end of its tasks
+or to `--limit` simulated seconds (120 by default), and writes the run to a file: the
+world, the pose of every robot at every step, the command it was given and every path
+it held. `demuvo replay run.npz` opens the file in the window with a scrubber on the
+playback pill, and Left and Right steps back and on. A replay draws the robots, actors
+and paths; it holds no lidar scans or local costmaps. From Python, `demuvo.run.trace`
+has `record` and `Trace.load`, whose `poses`, `commands` and `paths` are numpy arrays.
+The file carries a version number; a map file the world names must still be where it
+was when the run was recorded.
+
 ## The sandbox
 
 The sandbox is the window `demuvo` opens. It builds, runs, edits, saves and opens worlds.

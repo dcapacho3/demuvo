@@ -292,6 +292,29 @@ class Session:  # pylint: disable=too-many-public-methods
         self._seen = self.run.time
         self.scene.record_trails()
 
+    @property
+    def replaying(self) -> bool:
+        """True if the run is a recording, which can go back and be scrubbed."""
+        return hasattr(self.run, "seek")
+
+    def step_back(self) -> None:
+        """Go back about one control period in a recording; nothing otherwise."""
+        if self.replaying:
+            self.run.step(-max(1, round(STEP_SECONDS / self.run.sim.dt)))
+            self._after_seek()
+
+    def scrub(self, fraction: float) -> None:
+        """Go to a place in a recording, from 0 at its start to 1 at its end."""
+        if self.replaying:
+            self.run.seek(round(fraction * (self.run.frames - 1)))
+            self._after_seek()
+
+    def _after_seek(self) -> None:
+        """Draw the trails from where a recording now is."""
+        self._owed = 0.0
+        self._seen = self.run.time
+        self.scene.restart_trails()
+
     def reset(self) -> None:
         """End the run, go back to time zero and unlock editing."""
         self.playing = False
