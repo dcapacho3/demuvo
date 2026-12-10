@@ -79,6 +79,7 @@ def metrics_rows(
     path_changes: Mapping[str, int] | None = None,
     seed: int | None = None,
     world: str = "",
+    *,
     expansions: Mapping[str, int | None] | None = None,
 ) -> list[dict]:
     """The key numbers of a run, one row per robot; see `COLUMNS`.
@@ -187,7 +188,9 @@ def _straight(start, tasks) -> float:
 
 
 def write_metrics(
-    rows: list[dict], destination: str | os.PathLike | None = None
+    rows: list[dict],
+    destination: str | os.PathLike | None = None,
+    columns: tuple[str, ...] = COLUMNS,
 ) -> Path:
     """Write the rows as a CSV file and return its path.
 
@@ -195,10 +198,11 @@ def write_metrics(
         rows: what `metrics_rows` gave.
         destination: the file to write; None takes `metrics_path()`. A file
             that exists is replaced.
+        columns: the keys to write, in order; the rows must have no others.
     """
     path = Path(destination) if destination is not None else metrics_path()
     with open(path, "w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, COLUMNS)
+        writer = csv.DictWriter(file, columns)
         writer.writeheader()
         writer.writerows(rows)
     return path

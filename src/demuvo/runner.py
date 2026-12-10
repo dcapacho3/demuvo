@@ -167,7 +167,7 @@ class Run:
             self.nav.path_changes,
             self.world.seed,
             world,
-            self.nav.expansions,
+            expansions=self.nav.expansions,
         )
 
     def _robot(self, name: str):

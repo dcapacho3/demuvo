@@ -72,9 +72,21 @@ def run_seeds(
     """
     name = world_name if metrics else None
     work = [(replace(world, seed=world.seed + i), limit, name) for i in range(count)]
-    if jobs <= 1:
+    return run_all(work, jobs)
+
+
+def run_all(work: list[tuple[World, float, str | None]], jobs: int = 1) -> list[Row]:
+    """Run each world of the list to the end, one row each, in the order given.
+
+    Args:
+        work: each item is a world, the simulated seconds after which its run
+            stops if it is not done, and the name for its metrics rows or None
+            for no metrics.
+        jobs: how many runs go at once; 1 runs them here, in order.
+    """
+    if jobs <= 1 or len(work) <= 1:
         return [_one(item) for item in work]
-    with multiprocessing.get_context("spawn").Pool(min(jobs, count)) as pool:
+    with multiprocessing.get_context("spawn").Pool(min(jobs, len(work))) as pool:
         return pool.map(_one, work)
 
 

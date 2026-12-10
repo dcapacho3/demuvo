@@ -52,6 +52,7 @@ demuvo generate STYLE --out FILE [options]
 | `--one-process` | simulate in the window's process, not in a process of its own |
 | `--seeds N` | open no window; run `N` seeds to the end and print a table |
 | `--jobs J`, `--limit S` | with `--seeds`: runs at once, and simulated seconds before a run stops |
+| `bench FILE` | a subcommand: run a [benchmark file](docs/benchmarks.md) and print its table |
 | `--verify-determinism` | open no window; run the world twice and compare every pose at every step, for up to `--limit` simulated seconds; exit 1 at the first difference |
 | `--version` | print the installed release, then exit |
 | `--install-desktop` | add demuvo and its icon to the desktop launcher, then exit |
@@ -307,6 +308,7 @@ The full list, with sizes and what the first release still needs, is in the
 | [The sandbox](docs/sandbox.md) | the window: tools, forms, files, undo, the log, all the keys |
 | [Your own algorithms](docs/plugins.md) | write a planner, a smoother or a controller |
 | [The world file](docs/world-file.md) | every key: obstacles, robots, tasks, costmaps, lidar, time |
+| [Benchmarks](docs/benchmarks.md) | compare planners and controllers over worlds and seeds from one file |
 | [Python](docs/python.md) | `Run`, the edit functions, seeds, what stays exact |
 | [Roadmap](docs/roadmap.md) | what is built, what the first release needs, and the longer list |
 

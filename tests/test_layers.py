@@ -57,7 +57,7 @@ ALLOWED = {
         "verify",
         "world",
     },
-    "run": {"evaluation", "generate", "gui", "nav", "runner", "sim", "world"},
+    "run": {"evaluation", "generate", "gui", "nav", "runner", "sim", "verify", "world"},
 }
 
 

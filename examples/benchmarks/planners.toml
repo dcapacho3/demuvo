@@ -1,0 +1,22 @@
+version = 1
+
+# Three planners, each with two controllers, on one world, under three seeds.
+# Paths are relative to this file. Run it with:
+#   demuvo bench examples/benchmarks/planners.toml --jobs 4
+
+[benchmark]
+worlds = ["../worlds/astar.toml"]
+seeds = 3
+limit = 60.0
+csv = "planners.csv"
+
+[grid]
+planner = [
+  "demuvo.planners:AStar",
+  "demuvo.planners:Dijkstra",
+  "demuvo.planners:ThetaStar",
+]
+controller = [
+  { class = "demuvo.controllers:PurePursuit", params = { speed = 0.8, lookahead = 0.6 } },
+  { class = "demuvo.controllers:Stanley", params = { speed = 0.8 } },
+]

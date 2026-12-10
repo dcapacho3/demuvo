@@ -4,6 +4,7 @@ demuvo [world.toml] [--bench] [--check] [--dt S] [--result] [--metrics [FILE]]
        [--seconds S] [--seeds N [--jobs J] [--limit S]] [--verify-determinism
        [--limit S]] [--install-desktop]
 demuvo generate STYLE --out FILE ...   (see `demuvo generate --help`)
+demuvo bench FILE [--jobs J] [--csv FILE]   (see `demuvo bench --help`)
 """
 
 from __future__ import annotations
@@ -19,9 +20,11 @@ from ..gui.app import show
 from ..gui.session import Session
 from ..runner import Run
 from ..world import load_world
-from . import desktop, generate_cli
+from . import bench_cli, desktop, generate_cli
 from .determinism import first_difference
 from .seeds import run_seeds, table
+
+SUBCOMMANDS = {"generate": generate_cli.main, "bench": bench_cli.main}
 
 
 def _count(n: int, word: str) -> str:
@@ -112,8 +115,8 @@ def main(argv: list[str] | None = None) -> int:
         is wrong. A malformed option ends the program with code 2, as argparse does.
     """
     argv = sys.argv[1:] if argv is None else argv
-    if argv and argv[0] == "generate":
-        return generate_cli.main(argv[1:])
+    if argv and argv[0] in SUBCOMMANDS:
+        return SUBCOMMANDS[argv[0]](argv[1:])
     args = _parser().parse_args(argv)
     if args.install_desktop:
         for path in desktop.install():
