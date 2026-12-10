@@ -308,6 +308,7 @@ The full list, with sizes and what the first release still needs, is in the
 | [The sandbox](docs/sandbox.md) | the window: tools, forms, files, undo, the log, all the keys |
 | [Your own algorithms](docs/plugins.md) | write a planner, a smoother or a controller |
 | [The world file](docs/world-file.md) | every key: obstacles, robots, tasks, costmaps, lidar, time |
+| [A planner in C++ or Rust](docs/native.md) | write the search as one C function and call it from a world file |
 | [Benchmarks](docs/benchmarks.md) | compare planners and controllers over worlds and seeds from one file |
 | [Python](docs/python.md) | `Run`, the edit functions, seeds, what stays exact |
 | [Roadmap](docs/roadmap.md) | what is built, what the first release needs, and the longer list |

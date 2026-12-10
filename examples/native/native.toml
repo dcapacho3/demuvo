@@ -1,0 +1,33 @@
+version = 1
+
+# One robot plans with the C++ breadth-first search in bfs.cpp. Build it first, from
+# the folder this command runs in (the repository root):
+#   g++ -O2 -shared -fPIC -o examples/native/libbfs.so examples/native/bfs.cpp
+#   demuvo examples/native/native.toml
+
+[world]
+size = [10.0, 6.0]
+seed = 3
+
+[[obstacle]]
+pose = [5.0, 1.0, 0.0]
+shape = { name = "box", size = [1.0, 1.6] }
+
+[[obstacle]]
+pose = [5.0, 5.0, 0.0]
+shape = { name = "box", size = [1.0, 1.6] }
+
+[[robot]]
+name = "r1"
+model = "diff_drive"
+shape = { name = "circle", radius = 0.2 }
+pose = [1.0, 3.0, 0.0]
+planner = "demuvo.planners:Native"
+planner_params = { library = "examples/native/libbfs.so" }
+smoother = "demuvo.smoothers.line_of_sight:LineOfSight"
+controller = "demuvo.controllers:PurePursuit"
+controller_params = { speed = 0.8 }
+
+[[task]]
+robot = "r1"
+goal = [9.0, 3.0, 0.0]

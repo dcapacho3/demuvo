@@ -103,6 +103,11 @@ path a little way ahead, then drives and steers a little. It is simpler than `Pu
 and loses time turning. Change `speed`, `ahead`, `turn_rate` and `face_within` in
 `controller_params` and watch it.
 
+## A planner in C++ or Rust
+
+A planner can also be one function in a shared library, with no Python written. See
+[A planner in C++ or Rust](native.md).
+
 ## Keep a run exact
 
 A run repeats only if your code does. Do not use the clock, and do not use `random`

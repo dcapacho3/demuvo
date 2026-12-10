@@ -13,6 +13,7 @@ from .astar import AStar, Dijkstra
 from .base import Planner
 from .dubins import Dubins
 from .hybrid_astar import HybridAStar
+from .native import Native
 from .reeds_shepp import ReedsShepp
 from .straight_line import StraightLine
 from .theta_star import ThetaStar
@@ -22,6 +23,7 @@ __all__ = [
     "Dijkstra",
     "Dubins",
     "HybridAStar",
+    "Native",
     "Planner",
     "ReedsShepp",
     "StraightLine",
