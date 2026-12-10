@@ -54,6 +54,10 @@ COLUMNS = (
     "replan",
     "estimator",
     "pose_error_m",
+    "straight_m",
+    "spl",
+    "stalled_s",
+    "min_clearance_m",
 )
 
 
@@ -91,6 +95,14 @@ def metrics_rows(
     robot with no planner of its own names the default one. `pose_error_m` is
     how far the estimator's pose ended from the true one, 0 under ground truth.
 
+    `straight_m` is the length of the straight lines from the robot's start pose
+    through its task goals in order: no path is shorter, so `driven_m` against
+    it says how much the robot's route wound. `spl` is success weighted by path
+    length: `straight_m` over the larger of it and `driven_m` for a robot that
+    did every task, and 0 for one that did not. `stalled_s` is the time a robot
+    stood still with a task to do, and `min_clearance_m` the least gap its body
+    had to an obstacle or the border, up to `CLEARANCE_REACH`; see `Simulation`.
+
     Args:
         sim: the simulation, at the end of the run.
         judge: the judge that followed the run; call its `update` first so the
@@ -110,6 +122,7 @@ def metrics_rows(
         distance = angle = ""
         if tasks and not all_done:
             distance, angle = goal_error(sim.poses[name], tasks[judge.current[name]])
+        straight = _straight(spec.pose, tasks)
         driven = spec.controller is not None  # by demuvo, not from outside
         true, believed = sim.poses[name].xyt, robot.estimate.pose.xyt
         rows.append(
@@ -137,9 +150,27 @@ def metrics_rows(
                 "pose_error_m": math.hypot(
                     true[0] - believed[0], true[1] - believed[1]
                 ),
+                "straight_m": straight,
+                "spl": _spl(all_done, straight, sim.driven[name]) if tasks else "",
+                "stalled_s": judge.stalled[name],
+                "min_clearance_m": sim.clearance[name],
             }
         )
     return rows
+
+
+def _spl(success: bool, straight: float, driven: float) -> float:
+    """Success weighted by path length: 0 if not done, else shortest over driven."""
+    if not success:
+        return 0.0
+    longest = max(straight, driven)
+    return straight / longest if longest else 1.0
+
+
+def _straight(start, tasks) -> float:
+    """The length of the straight lines from a start pose through each goal."""
+    points = [start.xyt[:2], *(task.goal.xyt[:2] for task in tasks)]
+    return sum(math.dist(a, b) for a, b in zip(points, points[1:]))
 
 
 def write_metrics(

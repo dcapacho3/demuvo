@@ -158,3 +158,33 @@ def test_write_metrics_without_a_destination_takes_the_default_path(
     file = write_metrics(metrics_rows(sim, judge))
     assert file.parent == tmp_path and file.name.startswith("demuvo_metrics_world_")
     assert "robot,world,seed,time_s" in file.read_text(encoding="utf-8")
+
+
+def test_the_straight_line_is_measured_through_every_goal_from_the_start():
+    """The robot starts at (1, 1); goals at (4, 1) then (4, 5) give 3 + 4 m."""
+    sim, judge = judged(goal(4.0), Task("r1", Transform2D.from_xyt((4.0, 5.0, 0.0))))
+    (row,) = metrics_rows(sim, judge)
+    assert row["straight_m"] == pytest.approx(7.0)
+    assert row["spl"] == 0.0  # neither goal is reached
+
+
+def test_spl_is_one_for_a_straight_run_and_less_for_a_long_one():
+    """Done with driven = straight gives 1; driving twice as far gives 0.5."""
+    sim, judge = judged(goal(1.0))
+    sim.driven["r1"] = 0.0
+    (row,) = metrics_rows(sim, judge)
+    assert (row["straight_m"], row["spl"]) == (0.0, 1.0)  # at its goal already
+    task = Task("r1", Transform2D.from_xyt((2.0, 1.0, 0.0)))
+    sim, judge = judged(task)
+    judge.done = {("r1", 0): 0.1}
+    sim.driven["r1"] = 2.0
+    (row,) = metrics_rows(sim, judge)
+    assert row["spl"] == pytest.approx(0.5)
+
+
+def test_a_robot_with_no_task_has_no_spl_and_the_new_columns_are_filled():
+    """No task leaves spl empty; clearance and stalled are still numbers."""
+    sim, judge = judged()
+    (row,) = metrics_rows(sim, judge)
+    assert (row["straight_m"], row["spl"], row["stalled_s"]) == (0.0, "", 0.0)
+    assert 0.0 < row["min_clearance_m"] <= 1.0
