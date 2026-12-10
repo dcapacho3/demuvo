@@ -55,6 +55,9 @@ class Judge:
         done: for each finished task, (robot name, task index) to the simulated
             time at which the robot first met all its conditions.
         stopped: speeds in m/s and rad/s below which a robot counts as still.
+        stalled: for each robot, seconds spent still with a task not yet done,
+            by name. Time at a goal, even a goal that asks for a wait, is not
+            counted, and neither is the first step, before anything has moved.
     """
 
     def __init__(
@@ -65,6 +68,7 @@ class Judge:
         self.stopped = stopped
         self.current = dict.fromkeys(tasks, 0)
         self.done: dict[tuple[str, int], float] = {}
+        self.stalled = dict.fromkeys(tasks, 0.0)
         self._met: dict[str, float] = {}
         self._judged: tuple[Simulation, int] | None = None
 
@@ -94,6 +98,14 @@ class Judge:
                 i += 1
                 self._met.pop(name, None)
             self.current[name] = i
+            if tasks and sim.steps and (name, i) not in self.done:
+                vx, vy, wz = sim.velocity[name]
+                if self._is_still(vx, vy, wz):
+                    self.stalled[name] += sim.dt
+
+    def _is_still(self, vx: float, vy: float, wz: float) -> bool:
+        """True if a velocity is below the speeds of `stopped`."""
+        return math.hypot(vx, vy) <= self.stopped[0] and abs(wz) <= self.stopped[1]
 
     def _finished(self, name: str, i: int, sim: Simulation) -> bool:
         """True once the robot has done task `i`; the first time notes `done`."""
@@ -103,7 +115,7 @@ class Judge:
         if stop is None:
             stop = i == len(tasks) - 1 or task.wait > 0
         vx, vy, wz = sim.velocity[name]
-        still = math.hypot(vx, vy) <= self.stopped[0] and abs(wz) <= self.stopped[1]
+        still = self._is_still(vx, vy, wz)
         if not (reached(sim.poses[name], task) and (still or not stop)):
             self._met.pop(name, None)
             return False

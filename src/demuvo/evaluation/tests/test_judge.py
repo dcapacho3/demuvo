@@ -90,3 +90,28 @@ def test_sliding_sideways_is_not_standing_still():
     sim.steps += 1  # the judge reads a step once; the loop moves time forward
     judge.update(sim)
     assert judge.done == {("r1", 0): pytest.approx(0.1)}
+
+
+def test_time_standing_still_with_a_task_to_do_is_counted_as_stalled():
+    """Still at the start for three steps counts 0.3 s, but not the first step."""
+    sim = Simulation(load_world(DEMO), dt=0.1)
+    judge = Judge({"r1": [goal(5.0)]})
+    judge.update(sim)
+    assert judge.stalled == {"r1": 0.0}  # nothing has moved yet
+    for _ in range(3):
+        sim.step({})
+        judge.update(sim)
+    assert judge.stalled["r1"] == pytest.approx(0.3)
+    sim.step({"r1": Twist(vx=1.0)})
+    judge.update(sim)
+    assert judge.stalled["r1"] == pytest.approx(0.3)  # moving is not stalled
+
+
+def test_standing_at_the_goal_is_not_stalled():
+    """Once the last task is done, waiting there adds nothing."""
+    sim = Simulation(load_world(DEMO), dt=0.1)
+    judge = Judge({"r1": [goal(1.0)], "none": []})
+    for _ in range(5):
+        sim.step({})
+        judge.update(sim)
+    assert judge.done and judge.stalled == {"r1": 0.0, "none": 0.0}
