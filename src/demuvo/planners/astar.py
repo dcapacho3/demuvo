@@ -81,35 +81,38 @@ class AStar:
             ValueError: if there is none, since this planner cannot work without.
         """
         if costmap is None:
-            raise ValueError("AStar needs a costmap, but the world turns it off")
+            raise ValueError(
+                f"{type(self).__name__} needs a costmap, but the world turns it off"
+            )
         self._costmap = costmap
 
     def plan(self, start: Transform2D, goal: Transform2D) -> np.ndarray:
         """The path from start to goal, shape (N, 3); shape (0, 3) if there is none."""
         if self._costmap is None:
-            raise ValueError("AStar is not configured; call configure first")
-        costmap = self._costmap
+            raise ValueError(
+                f"{type(self).__name__} is not configured; call configure first"
+            )
+        costmap, name = self._costmap, type(self).__name__
         first = costmap.world_to_cell(*start.xyt[:2])
         last = costmap.world_to_cell(*goal.xyt[:2])
         if not costmap.in_bounds(*start.xyt[:2]):
             return no_path(
-                "AStar", "the start (%.2f, %.2f) is off the map", *start.xyt[:2]
+                name, "the start (%.2f, %.2f) is off the map", *start.xyt[:2]
             )
         if not costmap.in_bounds(*goal.xyt[:2]):
-            return no_path(
-                "AStar", "the goal (%.2f, %.2f) is off the map", *goal.xyt[:2]
-            )
+            return no_path(name, "the goal (%.2f, %.2f) is off the map", *goal.xyt[:2])
         blocked = costmap.data >= INSCRIBED
         end = goal.xyt[:2]
         if blocked[last]:
             wanted, near = last, self._nearest_free(blocked, goal.xyt[:2])
             if near is None:
-                return no_path("AStar", *self._blocked_goal(wanted))
+                return no_path(name, *self._blocked_goal(wanted))
             last = near
             end = costmap.cell_to_world(*last)
             LOGGER.warning(
-                "AStar: the goal cell %s is blocked (cost %d), so the path ends at "
+                "%s: the goal cell %s is blocked (cost %d), so the path ends at "
                 "the nearest free cell %s, %.2f m from the goal",
+                name,
                 wanted,
                 costmap.data[wanted],
                 last,
@@ -119,7 +122,7 @@ class AStar:
         cells = self._search(blocked, price, first, last)
         if cells is None:
             return no_path(
-                "AStar",
+                name,
                 "no way from the start %s to the goal %s; one of them is "
                 "walled in by blocked cells",
                 first,

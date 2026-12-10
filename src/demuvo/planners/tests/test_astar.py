@@ -221,7 +221,7 @@ def test_a_tolerance_too_small_gives_no_path_and_says_so(caplog):
     ]
 
 
-def length(path):
+def path_length(path):
     """The length of a path in metres."""
     return np.hypot(*np.diff(path[:, :2], axis=0).T).sum()
 
@@ -258,7 +258,7 @@ def test_dijkstra_finds_the_same_cost_as_a_star_and_looks_at_more_cells():
     for name, planner in (("astar", AStar()), ("dijkstra", Dijkstra())):
         planner.configure(Costmap(data, 0.1))
         path = planner.plan(pose(0.55, 0.55), pose(4.55, 0.55))
-        results[name] = (length(path), planner.expansions)
+        results[name] = (path_length(path), planner.expansions)
     assert results["dijkstra"][0] == pytest.approx(results["astar"][0])
     assert results["dijkstra"][1] > results["astar"][1]
 
@@ -270,7 +270,7 @@ def test_a_larger_weight_looks_at_fewer_cells_and_may_cost_more():
         planner = AStar(heuristic_weight=weight, cost_weight=0.0)
         planner.configure(Costmap(walled(), 0.1))
         path = planner.plan(pose(0.55, 0.55), pose(4.55, 0.55))
-        results[weight] = (length(path), planner.expansions)
+        results[weight] = (path_length(path), planner.expansions)
     assert results[5.0][1] < results[1.0][1]
     assert results[5.0][0] >= results[1.0][0] - 1e-9
 
