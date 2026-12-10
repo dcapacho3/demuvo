@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from demuvo import Simulation, Twist, edit, load_world
+from demuvo.sim.simulation import CLEARANCE_REACH
 
 DEMO = Path(__file__).resolve().parents[4] / "examples" / "worlds" / "demo.toml"
 
@@ -250,3 +251,14 @@ def test_a_car_turn_per_step_is_bounded_through_its_steering(world):
     with pytest.raises(ValueError, match="'r1' may turn"):
         Simulation(fast, dt=0.01)
     assert Simulation(fast, dt=0.001).steps == 0  # a tenth of the step is fine
+
+
+def test_clearance_keeps_the_least_gap_to_an_obstacle_over_the_run():
+    """The demo robot drives past a wall; the gap kept is the least seen on the way."""
+    sim = Simulation(load_world(DEMO), dt=0.1)
+    assert sim.clearance == {"r1": CLEARANCE_REACH}
+    seen = []
+    for _ in range(40):
+        sim.step({"r1": Twist(vx=1.0)})
+        seen.append(sim.checker.clearance("r1", sim.poses["r1"], CLEARANCE_REACH))
+    assert sim.clearance["r1"] == min(seen) < CLEARANCE_REACH

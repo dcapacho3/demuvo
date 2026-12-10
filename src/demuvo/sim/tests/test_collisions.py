@@ -239,3 +239,32 @@ pose = [2.0, 3.0, 0.0]
         assert sim.checker.check(sim.poses) == []
     assert sim.collisions[0].a == "t"
     assert sim.collisions[0].b == "obstacle 1"
+
+
+def test_clearance_is_the_gap_from_the_body_to_a_wall(tmp_path):
+    """A disc robot of radius 0.2 with its centre 1.0 m from the wall has 0.8 m."""
+    checker = Checker(world(tmp_path, WALL, robot("a", 2, 3, radius=0.2)))
+    assert checker.clearance("a", pose(4.0, 3.0), 2.0) == pytest.approx(0.8)
+
+
+def test_clearance_stops_at_the_reach(tmp_path):
+    """A wall farther than the reach is not seen: the answer is the reach."""
+    checker = Checker(world(tmp_path, WALL, robot("a", 2, 3, radius=0.2)))
+    assert checker.clearance("a", pose(2.0, 3.0), 1.0) == 1.0
+
+
+def test_clearance_is_zero_in_contact_and_inside(tmp_path):
+    """Touching a wall, or having its line through the body, gives 0."""
+    checker = Checker(world(tmp_path, WALL, robot("a", 2, 3, radius=0.2)))
+    assert checker.clearance("a", pose(4.8, 3.0), 1.0) == pytest.approx(0.0)
+    assert checker.clearance("a", pose(4.9, 3.0), 1.0) == 0.0
+    assert checker.clearance("a", pose(5.0, 3.0), 1.0) == 0.0
+
+
+def test_clearance_skips_a_body_the_robot_does_not_meet(tmp_path):
+    """A layer and mask that keep the wall apart leave only the border."""
+    checker = Checker(
+        world(tmp_path, WALL, robot("a", 2, 3, radius=0.2)),
+        {"a": (1, 0), "obstacle 1": (1, 0)},
+    )
+    assert checker.clearance("a", pose(4.8, 3.0), 1.0) == 1.0

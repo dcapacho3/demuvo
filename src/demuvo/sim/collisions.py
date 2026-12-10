@@ -18,6 +18,7 @@ world file's business, not the checker's.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from functools import lru_cache
@@ -27,7 +28,7 @@ from robomath import Transform2D
 
 from ..world import World
 from ..world.shapes import Part, border_parts
-from .gjk import touch
+from .gjk import hull_gap, touch
 from .quadtree import Box, Quadtree
 
 ALL = -1
@@ -224,6 +225,33 @@ class Checker:
         for name in robots:
             contacts += self._against_world(name, parts[name])
         return contacts
+
+    def clearance(self, name: str, pose: Transform2D, reach: float) -> float:
+        """The smallest gap from a robot's body to an obstacle or the border.
+
+        Robots and actors are not counted. A body that overlaps one gives 0.
+
+        Args:
+            name: the robot.
+            pose: where it is.
+            reach: the farthest gap that matters, in metres; the answer is never
+                above it, so only the fixed bodies within it are looked at.
+        """
+        least = reach
+        for part in self._body(name, pose)[0]:
+            x0, y0, x1, y1 = part.box
+            near = (x0 - reach, y0 - reach, x1 + reach, y1 + reach)
+            for index in self._tree.query(near):
+                fixed = self._fixed[index][1]
+                if not self._meet(name, self._fixed[index][0]):
+                    continue
+                gap = hull_gap(part, fixed)
+                if gap is None:
+                    return 0.0
+                least = min(
+                    least, max(0.0, math.hypot(*gap) - part.radius - fixed.radius)
+                )
+        return least
 
     def _against_world(self, name: str, parts: list[Part]) -> list[Contact]:
         """The deepest contact of one robot with each fixed body it touches."""

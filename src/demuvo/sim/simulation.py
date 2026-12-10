@@ -23,6 +23,9 @@ from .scene import static_scene, with_robots
 MAX_PASSES = 4
 # Extra distance, in metres, so a pushed robot ends clear and not exactly on the edge.
 CLEARANCE = 1e-7
+# The farthest gap to an obstacle that `clearance` tells apart, in metres; a robot
+# never nearer than this reads exactly this.
+CLEARANCE_REACH = 1.0
 # Up to this many robots, a loop of single poses gives the same velocity as the
 # batch call with less work: the batch builds two matrix stacks every step. Above
 # it the batch wins. The two routes give the same bits on one machine.
@@ -57,6 +60,10 @@ class Simulation:  # pylint: disable=too-many-instance-attributes
         driven: metres each robot has driven, by name. Each step adds the
             length of that twist's arc, `hypot(vx, vy) * dt`, so for a model
             that steps along exact arcs the sum is the exact path length.
+        clearance: the smallest gap each robot has had between its body and an
+            obstacle or the border, by name, in metres, never above
+            `CLEARANCE_REACH`; 0 means it touched one. Other robots and actors
+            do not count.
         collisions: every collision so far, in order. A collision is a pair
             that was not in contact in the step before; a robot that keeps
             pressing on a wall counts once.
@@ -110,6 +117,7 @@ class Simulation:  # pylint: disable=too-many-instance-attributes
         self.steps = 0
         self.velocity = {r.name: np.zeros(3) for r in world.robots}
         self.driven = {r.name: 0.0 for r in world.robots}
+        self.clearance = dict.fromkeys(self.poses, CLEARANCE_REACH)
         self.collisions: list[Collision] = []
         self.checker = Checker(world)
         self._static_scene = static_scene(world)
@@ -170,6 +178,11 @@ class Simulation:  # pylint: disable=too-many-instance-attributes
         self.velocity = velocity
         self.poses.update(moved)
         self.steps += 1
+        for name, pose in self.poses.items():
+            self.clearance[name] = min(
+                self.clearance[name],
+                self.checker.clearance(name, pose, CLEARANCE_REACH),
+            )
         for index, (name, robot) in enumerate(self.robots.items()):
             robot.observe(
                 StepTruth(
