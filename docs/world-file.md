@@ -217,8 +217,8 @@ going round two boxes: 8-neighbour A* with a smoother, and 4-neighbour A* withou
 
 ## Controllers
 
-The controller turns the path into a command at each run. Three come with demuvo:
-`PurePursuit` and `DWB` for any robot, and `OmniPursuit` for a robot that moves
+The controller turns the path into a command at each run. Four come with demuvo:
+`PurePursuit`, `Stanley` and `DWB` for any robot, and `OmniPursuit` for a robot that moves
 sideways. `PurePursuit` steers toward a point of the path `lookahead` metres ahead and
 does not look at the lidar. On an `ackermann` robot, which cannot turn in place, it
 keeps the turn rate inside the steering, drives out of a large bearing error on full
@@ -286,6 +286,16 @@ onto the path and round what blocks it instead of turning off and back
 many trajectories (a sideways speed of 0 is always among them), and a trajectory reaches `hypot(max_vel_x, max_vel_y) * sim_time +
 forward_point_distance`. Every other robot tries no sideways speed and is driven exactly
 as before; a form shows these three settings only for a robot that strafes.
+
+`Stanley` (`demuvo.controllers:Stanley`) steers a point at the front axle, `wheelbase`
+metres ahead of the robot's own, by the heading error plus `atan(gain * e / (softening +
+v))`, where `e` is that point's distance from the path. It drives as a car does, on
+arcs, and keeps close to the path on a bend: a large `gain` pulls back to the path
+fast and a small one lets the robot cut the bend. For an `ackermann` robot set
+`wheelbase` and `max_steer` to the model's own, so the controller asks for no more than
+the steering gives. At the goal a robot that turns in place stops and turns to the
+goal's angle; a car goes on until its angle is met or it has passed the goal. Like
+`PurePursuit` it does not look at the lidar and drives forward only.
 
 `OmniPursuit` (`demuvo.controllers:OmniPursuit`) is a path follower for a robot that
 moves sideways. It moves straight at the point of the path `lookahead` metres ahead, at

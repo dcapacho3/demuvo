@@ -1,6 +1,13 @@
 """A small, deterministic 2D world for robots."""
 
-from .controllers import DWB, Controller, Observation, OmniPursuit, PurePursuit
+from .controllers import (
+    DWB,
+    Controller,
+    Observation,
+    OmniPursuit,
+    PurePursuit,
+    Stanley,
+)
 from .costmap import Costmap
 from .models import MODELS, Ackermann, DiffDrive, Limits, Mecanum, Twist
 from .nav import Navigation
@@ -39,6 +46,7 @@ __all__ = [
     "Run",
     "Sensor",
     "Simulation",
+    "Stanley",
     "StraightLine",
     "Task",
     "Twist",

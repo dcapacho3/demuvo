@@ -12,5 +12,13 @@ from .base import Controller, Observation
 from .dwb import DWB
 from .omni_pursuit import OmniPursuit
 from .pure_pursuit import PurePursuit
+from .stanley import Stanley
 
-__all__ = ["DWB", "Controller", "Observation", "OmniPursuit", "PurePursuit"]
+__all__ = [
+    "DWB",
+    "Controller",
+    "Observation",
+    "OmniPursuit",
+    "PurePursuit",
+    "Stanley",
+]

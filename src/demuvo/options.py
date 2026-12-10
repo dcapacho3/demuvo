@@ -54,6 +54,7 @@ _MOTIONS = {
 }
 _CONTROLLERS = {
     "Pure pursuit": "demuvo.controllers:PurePursuit",
+    "Stanley": "demuvo.controllers:Stanley",
     "DWB": "demuvo.controllers:DWB",
     "Omni pursuit": "demuvo.controllers:OmniPursuit",
     NO_CONTROLLER: None,
