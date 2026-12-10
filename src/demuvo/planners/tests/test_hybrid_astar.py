@@ -251,3 +251,17 @@ def test_a_car_finds_its_way_through_the_doors_of_a_generated_rooms_map():
         pose(start[0], start[1], heading), pose(goal[0], goal[1], heading)
     )
     assert len(path) > 2
+
+
+def test_expansions_add_up_the_poses_opened_by_every_plan():
+    """Each plan adds the poses it opened; a plan stopped at the edge adds none."""
+    planner = HybridAStar()
+    planner.configure(Costmap(grid(), 0.1))
+    assert planner.expansions == 0
+    planner.plan(pose(0.5, 0.5), pose(4.0, 2.0, 0.5))
+    first = planner.expansions
+    assert first > 0
+    planner.plan(pose(0.5, 0.5), pose(4.0, 2.0, 0.5))
+    assert planner.expansions == 2 * first
+    planner.plan(pose(0.5, 0.5), pose(40.0, 2.0))  # off the map: nothing opened
+    assert planner.expansions == 2 * first

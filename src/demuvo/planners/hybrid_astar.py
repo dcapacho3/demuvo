@@ -76,6 +76,8 @@ class HybridAStar:
             forward, 1 or more.
         spacing: distance between the points of the path, in metres.
         max_expansions: how many poses the search may open before it gives up.
+        expansions: how many poses the search has opened, summed over every plan
+            so far; see `AStar`.
     """
 
     turning_radius: float = 0.6
@@ -84,6 +86,7 @@ class HybridAStar:
     reverse_penalty: float = 2.0
     spacing: float = 0.05
     max_expansions: int = 20000
+    expansions: int = field(default=0, init=False, compare=False)
     _costmap: Costmap | None = field(
         default=None, init=False, repr=False, compare=False
     )
@@ -143,6 +146,7 @@ class HybridAStar:
                 costmap.data[cell],
             )
         steps, opened = self._search(start.xyt, goal, blocked)
+        self.expansions += opened
         if steps is None:
             return no_path(
                 "HybridAStar",
