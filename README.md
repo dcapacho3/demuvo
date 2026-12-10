@@ -275,8 +275,8 @@ how a class is listed in the window.
   car is driven within its steering and a mecanum robot moves sideways.
 - **Sensing:** any number of lidars on a robot, each with its mount, noise and scan rate,
   and a local costmap that the robot builds from their scans.
-- **Planning and control:** `StraightLine` and `AStar` planners and a `LineOfSight` smoother
-  on a global costmap, `Dubins`, `ReedsShepp` and `HybridAStar` planners for a car (the last plans round obstacles on the costmap), a `PurePursuit`
+- **Planning and control:** `StraightLine`, `AStar`, `Dijkstra` and `ThetaStar` planners and a
+  `LineOfSight` smoother on a global costmap, `Dubins`, `ReedsShepp` and `HybridAStar` planners for a car (the last plans round obstacles on the costmap), a `PurePursuit`
   controller that can reverse, a `DWB` controller, a local planner that steers round
   what the lidar sees in the local costmap and slides a mecanum robot sideways round it,
   and an `OmniPursuit` controller that moves a mecanum robot straight along its path

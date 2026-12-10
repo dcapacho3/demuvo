@@ -15,6 +15,7 @@ from .dubins import Dubins
 from .hybrid_astar import HybridAStar
 from .reeds_shepp import ReedsShepp
 from .straight_line import StraightLine
+from .theta_star import ThetaStar
 
 __all__ = [
     "AStar",
@@ -24,4 +25,5 @@ __all__ = [
     "Planner",
     "ReedsShepp",
     "StraightLine",
+    "ThetaStar",
 ]

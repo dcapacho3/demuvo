@@ -334,6 +334,7 @@ def test_a_combo_that_is_a_choice_lists_the_friendly_names():
         "Straight line",
         "A*",
         "Dijkstra",
+        "Theta*",
         "Dubins",
         "Reeds-Shepp",
         "Hybrid A*",

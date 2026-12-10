@@ -176,6 +176,12 @@ finds the same cost and looks at more cells. The planner's `expansions` attribut
 the cells it has looked round, so two searches compare on work done and not on the time
 Python took; the [metrics file](../README.md#the-metrics-file) has it as a column.
 
+`ThetaStar` (`demuvo.planners:ThetaStar`) is `AStar` with a straight-line check: a cell
+takes its parent's parent as its own parent when that cell can see it over free cells, so
+the path turns at any angle, is shorter than `AStar`'s and needs no smoother. A search
+costs several times the time of `AStar`, since every neighbour needs a
+line check. Its settings are `AStar`'s, with the eight neighbours fixed.
+
 `Dubins` (`demuvo.planners:Dubins`) is the straight-line planner for a car: the
 shortest path that bends no tighter than `turning_radius` (0.6 m; set it no lower than
 the robot's least turning radius) and arrives at the goal's angle exactly, so an

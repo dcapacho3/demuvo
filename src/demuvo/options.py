@@ -39,6 +39,7 @@ _PLANNERS = {
     "Straight line": DEFAULT_PLANNER,
     "A*": "demuvo.planners:AStar",
     "Dijkstra": "demuvo.planners:Dijkstra",
+    "Theta*": "demuvo.planners:ThetaStar",
     "Dubins": "demuvo.planners:Dubins",
     "Reeds-Shepp": "demuvo.planners:ReedsShepp",
     "Hybrid A*": "demuvo.planners:HybridAStar",
