@@ -1,7 +1,8 @@
 """The demuvo command - open a world file in the sandbox window.
 
 demuvo [world.toml] [--bench] [--check] [--dt S] [--result] [--metrics [FILE]]
-       [--seconds S] [--seeds N [--jobs J] [--limit S]] [--install-desktop]
+       [--seconds S] [--seeds N [--jobs J] [--limit S]] [--verify-determinism
+       [--limit S]] [--install-desktop]
 demuvo generate STYLE --out FILE ...   (see `demuvo generate --help`)
 """
 
@@ -19,6 +20,7 @@ from ..gui.session import Session
 from ..runner import Run
 from ..world import load_world
 from . import desktop, generate_cli
+from .determinism import first_difference
 from .seeds import run_seeds, table
 
 
@@ -76,6 +78,12 @@ def _parser() -> argparse.ArgumentParser:
         help="open no window; run N seeds to the end and print a table",
     )
     parser.add_argument(
+        "--verify-determinism",
+        action="store_true",
+        help="open no window; run the world twice and compare every pose at every "
+        "step, for up to --limit simulated seconds",
+    )
+    parser.add_argument(
         "--jobs", type=int, default=1, help="runs at once with --seeds (default 1)"
     )
     parser.add_argument(
@@ -118,10 +126,8 @@ def main(argv: list[str] | None = None) -> int:
             world = replace(world, dt=args.dt)
         if world is not None:
             Run(world)  # the world must run, whatever happens next
-        if args.check:
-            return _check(world, args.world)
-        if args.seeds is not None:
-            return _seeds(world, args)
+        if (code := _without_window(world, args)) is not None:
+            return code
         mode = "benchmark" if args.bench else "sandbox"
         session = Session(world, mode, remote=not args.one_process, keep_messages=True)
     except (OSError, ValueError) as error:
@@ -142,6 +148,20 @@ def main(argv: list[str] | None = None) -> int:
     return code
 
 
+def _without_window(world, args) -> int | None:
+    """Do what an option that opens no window asks, and give its exit code.
+
+    Returns None if no such option was given.
+    """
+    if args.check:
+        return _check(world, args.world)
+    if args.seeds is not None:
+        return _seeds(world, args)
+    if args.verify_determinism:
+        return _determinism(world, args)
+    return None
+
+
 def _check(world, name: str) -> int:
     """Print a summary of a world that loaded and ran; there is none without a file."""
     if world is None:
@@ -153,6 +173,25 @@ def _check(world, name: str) -> int:
     )
     print(f"{name}: ok, {obstacles}, {robots}")
     return 0
+
+
+def _determinism(world, args) -> int:
+    """Run the world twice and say whether every pose matched; 1 if one did not."""
+    if world is None:
+        print("demuvo: --verify-determinism needs a world file", file=sys.stderr)
+        return 1
+    if args.limit <= 0:
+        print("demuvo: --limit must be above 0", file=sys.stderr)
+        return 1
+    steps, found = first_difference(world, args.limit)
+    if found is None:
+        print(f"{args.world}: the two runs match at all {steps} steps")
+        return 0
+    print(
+        f"{args.world}: the runs differ at step {found.step} "
+        f"({found.time:.3f} s), in '{found.body}'"
+    )
+    return 1
 
 
 def _seeds(world, args) -> int:

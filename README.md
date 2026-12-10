@@ -52,6 +52,7 @@ demuvo generate STYLE --out FILE [options]
 | `--one-process` | simulate in the window's process, not in a process of its own |
 | `--seeds N` | open no window; run `N` seeds to the end and print a table |
 | `--jobs J`, `--limit S` | with `--seeds`: runs at once, and simulated seconds before a run stops |
+| `--verify-determinism` | open no window; run the world twice and compare every pose at every step, for up to `--limit` simulated seconds; exit 1 at the first difference |
 | `--version` | print the installed release, then exit |
 | `--install-desktop` | add demuvo and its icon to the desktop launcher, then exit |
 | `generate STYLE` | draw a world from a seed and write it; see below |
