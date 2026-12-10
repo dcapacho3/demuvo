@@ -69,7 +69,7 @@ def test_the_path_is_the_one_held_at_the_frame_and_what_a_sensor_saw_is_not_kept
     """A path, no scans, no local costmap, no result, no metrics."""
     replay = Replay(trace)
     assert replay.path("r1") is trace.paths[0][2]
-    assert replay.scans("r1") == [] and replay.local_costmap("r1") is None
+    assert not replay.scans("r1") and replay.local_costmap("r1") is None
     assert not replay.result() and not replay.metrics("demo")
     with pytest.raises(WorldError, match="no robot named 'x'"):
         replay.path("x")

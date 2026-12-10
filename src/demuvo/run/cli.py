@@ -5,6 +5,7 @@ demuvo [world.toml] [--bench] [--check] [--dt S] [--result] [--metrics [FILE]]
        [--limit S]] [--install-desktop]
 demuvo generate STYLE --out FILE ...   (see `demuvo generate --help`)
 demuvo bench FILE [--jobs J] [--csv FILE]   (see `demuvo bench --help`)
+demuvo new planner|smoother|controller NAME   write a starter file
 demuvo trace WORLD --out FILE [--limit S]   record a run
 demuvo replay FILE [--seconds S]   play a recorded run in the window
 """
@@ -22,13 +23,14 @@ from ..gui.app import show
 from ..gui.session import Session
 from ..runner import Run
 from ..world import load_world
-from . import bench_cli, desktop, generate_cli, trace_cli
+from . import bench_cli, desktop, generate_cli, new_cli, trace_cli
 from .determinism import first_difference
 from .seeds import run_seeds, table
 
 SUBCOMMANDS = {
     "generate": generate_cli.main,
     "bench": bench_cli.main,
+    "new": new_cli.main,
     "trace": trace_cli.trace_main,
     "replay": trace_cli.replay_main,
 }

@@ -52,6 +52,8 @@ demuvo generate STYLE --out FILE [options]
 | `--one-process` | simulate in the window's process, not in a process of its own |
 | `--seeds N` | open no window; run `N` seeds to the end and print a table |
 | `--jobs J`, `--limit S` | with `--seeds`: runs at once, and simulated seconds before a run stops |
+| `new planner\|smoother\|controller NAME` | a subcommand: write a starter file for your own algorithm |
+| `trace WORLD --out FILE`, `replay FILE` | subcommands: [record a run](#recording-a-run) and play it back |
 | `bench FILE` | a subcommand: run a [benchmark file](docs/benchmarks.md) and print its table |
 | `--verify-determinism` | open no window; run the world twice and compare every pose at every step, for up to `--limit` simulated seconds; exit 1 at the first difference |
 | `--version` | print the installed release, then exit |

@@ -16,6 +16,12 @@ needs it too, since checking a file loads the classes it names. The window
 opens the race; press Space. With the numbers from this world, r1 reaches its goal at
 18.86 s after 9.00 m and r2 at 16.01 s after 8.62 m, with no collision.
 
+## Start from a file that runs
+
+`demuvo new planner my_planner` writes `my_planner.py` with a planner that already works
+(a straight line), and says what to write in the world file. `smoother` and `controller`
+do the same for the other two. Change one thing at a time.
+
 ## The three kinds
 
 You write a class and name it as `module:Class`:
