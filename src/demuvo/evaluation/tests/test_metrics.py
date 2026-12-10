@@ -188,3 +188,11 @@ def test_a_robot_with_no_task_has_no_spl_and_the_new_columns_are_filled():
     (row,) = metrics_rows(sim, judge)
     assert (row["straight_m"], row["spl"], row["stalled_s"]) == (0.0, "", 0.0)
     assert 0.0 < row["min_clearance_m"] <= 1.0
+
+
+def test_expansions_are_the_planner_work_when_given_and_empty_otherwise():
+    """A count by robot name fills the column; None leaves it empty."""
+    sim, judge = judged()
+    assert metrics_rows(sim, judge)[0]["expansions"] == ""
+    assert metrics_rows(sim, judge, expansions={"r1": 41})[0]["expansions"] == 41
+    assert metrics_rows(sim, judge, expansions={"r1": None})[0]["expansions"] == ""

@@ -174,6 +174,18 @@ class Navigation:  # pylint: disable=too-many-instance-attributes
         """
         return dict(self._path_changes)
 
+    @property
+    def expansions(self) -> dict[str, int | None]:
+        """The search work of each robot's planner so far, by name.
+
+        It is the planner's own `expansions` count, summed over its plans. A
+        robot whose planner keeps no count, and a robot with no planner, give None.
+        """
+        return {
+            name: getattr(self._planners.get(name), "expansions", None)
+            for name in self.tasks
+        }
+
     def check(self, dt: float) -> None:
         """Check every control period against the simulation step `dt`.
 

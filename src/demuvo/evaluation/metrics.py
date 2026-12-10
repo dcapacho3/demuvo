@@ -58,6 +58,7 @@ COLUMNS = (
     "spl",
     "stalled_s",
     "min_clearance_m",
+    "expansions",
 )
 
 
@@ -78,6 +79,7 @@ def metrics_rows(
     path_changes: Mapping[str, int] | None = None,
     seed: int | None = None,
     world: str = "",
+    expansions: Mapping[str, int | None] | None = None,
 ) -> list[dict]:
     """The key numbers of a run, one row per robot; see `COLUMNS`.
 
@@ -102,6 +104,8 @@ def metrics_rows(
     did every task, and 0 for one that did not. `stalled_s` is the time a robot
     stood still with a task to do, and `min_clearance_m` the least gap its body
     had to an obstacle or the border, up to `CLEARANCE_REACH`; see `Simulation`.
+    `expansions` is the work of the robot's planner, in the cells or poses it
+    looked round; it is empty for a planner that keeps no count.
 
     Args:
         sim: the simulation, at the end of the run.
@@ -112,6 +116,8 @@ def metrics_rows(
         seed: the seed of the world, or None to leave the column empty.
         world: the name of the world, usually the stem of its file; "" if it
             has none, as a world built in memory does not.
+        expansions: the planner work of each robot, by name, as
+            `Navigation.expansions` gives it; None if unknown.
     """
     rows = []
     for name, robot in sim.robots.items():
@@ -154,9 +160,16 @@ def metrics_rows(
                 "spl": _spl(all_done, straight, sim.driven[name]) if tasks else "",
                 "stalled_s": judge.stalled[name],
                 "min_clearance_m": sim.clearance[name],
+                "expansions": _expansions(expansions, name),
             }
         )
     return rows
+
+
+def _expansions(counts: Mapping[str, int | None] | None, name: str) -> int | str:
+    """A robot's planner work, or "" when there is no count."""
+    count = None if counts is None else counts[name]
+    return "" if count is None else count
 
 
 def _spl(success: bool, straight: float, driven: float) -> float:

@@ -162,7 +162,12 @@ class Run:
         """
         self.nav.judge.update(self.sim)
         return metrics_rows(
-            self.sim, self.nav.judge, self.nav.path_changes, self.world.seed, world
+            self.sim,
+            self.nav.judge,
+            self.nav.path_changes,
+            self.world.seed,
+            world,
+            self.nav.expansions,
         )
 
     def _robot(self, name: str):

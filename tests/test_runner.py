@@ -194,3 +194,24 @@ def test_the_preview_shows_the_smoothed_path_when_the_robot_has_a_smoother():
     assert preview.shape != plain.path("r1").shape
     smoothed.step(5)
     assert (smoothed.path("r1") == preview).all()
+
+
+def test_a_planner_that_counts_gives_its_work_and_one_that_does_not_gives_none():
+    """A* reports the cells it looked round; the straight line reports nothing."""
+    searched = Run(WORLDS / "astar.toml")
+    searched.step(5)
+    work = searched.nav.expansions
+    assert all(count > 0 for count in work.values())
+    assert [row["expansions"] for row in searched.metrics()] == list(work.values())
+    straight = Run(DEMO)
+    straight.step(5)
+    assert straight.nav.expansions == {"r1": None}
+    assert straight.metrics()[0]["expansions"] == ""
+
+
+def test_a_robot_with_no_controller_has_no_planner_to_count():
+    """A robot that something outside drives has no planner, so no count."""
+    world = load_world(DEMO)
+    robot = dataclasses.replace(world.robots[0], controller=None)
+    run = Run(dataclasses.replace(world, robots=(robot,)))
+    assert run.nav.expansions == {"r1": None}
