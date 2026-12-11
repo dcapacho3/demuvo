@@ -23,32 +23,33 @@ only if its licence allows it. Planners written from papers.
 - **Models:** differential drive, car (Ackermann), mecanum.
 - **Sensing:** lidar with mount, noise and rate; encoders; a local costmap built from
   scans; ground-truth and dead-reckoning estimators.
-- **Planners:** straight line, A*, Dubins, Reeds-Shepp, Hybrid A*. Smoother: line of
-  sight.
-- **Controllers:** pure pursuit (with reversing), DWB, omni pursuit.
+- **Planners:** straight line, A*, Dijkstra, Theta*, Dubins, Reeds-Shepp, Hybrid A*, and
+  `Native`, which calls a C++ or Rust function. Smoother: line of sight.
+- **Controllers:** pure pursuit (with reversing), Stanley, DWB, omni pursuit.
 - **Replanning** on a blocked path, a path left, a stall or a timer.
 - **Running:** `Run` from Python, edit functions, `set_goal` and `set_path` from outside,
   seeded runs with `--seeds` and `--jobs`, a metrics table and CSV file, a GIF recorder.
-- **Your own algorithms:** plug-in planners, smoothers and controllers, with examples.
-- **Checks:** 100% test coverage, ruff and pylint clean, a rule on which part imports which.
+- **Your own algorithms:** plug-in planners, smoothers and controllers, with examples
+  and `demuvo new` to start one; a planner as one C++ or Rust function.
+- **Comparing:** `demuvo bench` over planners, controllers, models, worlds and seeds;
+  `--verify-determinism`; metrics with path length against the shortest, clearance,
+  stalls and planner expansions.
+- **Recording:** `demuvo trace` and `demuvo replay`, with a scrubber and step back.
+- **Checks:** 100% test coverage, ruff and pylint clean and run in CI, a rule on which part imports which.
 
 ## What the first release still needs
 
-The base: a person installs demuvo, loads or builds a world, runs a planner and a
-controller of their own beside the built-in ones, and gets numbers that repeat, a replay
-and a table over seeds, with docs that stand alone.
+The first release (0.1.0) is built: a person installs demuvo, loads or builds a world,
+runs a planner and a controller of their own, in Python, C++ or Rust, beside the built-in
+ones, and gets numbers that repeat, a replay and a table over seeds, with docs that stand
+alone. Two items of the first plan moved to the next release, and two were not needed.
 
-| # | Item | Size |
-|---|------|------|
-| 1 | **Trace recorder and replay.** Save the poses, commands and paths of a run in a versioned file; play it back in the window with a scrubber and step back. | M |
-| 2 | **Determinism check.** A `--verify-determinism` command that runs a world twice and compares every step; run it in CI. | S |
-| 3 | **More metrics.** Path length against the shortest, clearance, planner expansions, stuck count, success weighted by path length. Expansions let planners compare on work done, not Python time. | S-M |
-| 4 | **Benchmark runner.** Every pairing of planner, controller and model over worlds and seeds from one TOML file, in one table and one CSV. `--seeds` does one world today. | M |
-| 5 | **The two missing models:** skid-steer (an effective track width, no slip) and a rear-steer forklift. | S, M |
-| 6 | **Enough built-in algorithms to compare:** Dijkstra and Theta* planners; Stanley and regulated pure pursuit controllers. | S each |
-| 7 | **Cars in tight rooms.** `DWB` stalls there, and `HybridAStar` without reversing often finds no path. A parking controller that reaches the goal angle exactly. | M |
-| 8 | **Release.** A PyPI release with a changelog and release notes, a plug-in template (`demuvo new planner`), and an example gallery with a GIF per world. | M |
-| 9 | **Pylint in CI**, now that the code is clean. | S |
+| Item | Why it moved |
+|------|--------------|
+| Cars in tight rooms: a parking controller that reaches the goal angle exactly, and `HybridAStar` that reverses to find a door. | M. The work has no clear end; it needs its own plan. |
+| A rear-steer forklift model. | M. It waits for the footprint work under Robot models. |
+| Skid-steer. | Not needed: `diff_drive` with the track set to the effective track is the same model with no slip. |
+| An example gallery with a GIF for each world. | S each. The recorder exists; the GIFs are still to make. |
 
 ## Next: the teaching layer
 
@@ -90,7 +91,7 @@ and a table over seeds, with docs that stand alone.
 
 | Item | Size |
 |------|------|
-| Weighted A* and anytime A*. | S |
+| Anytime A* (weighted A* is `AStar` with a `heuristic_weight`). | S |
 | Jump point search. | M |
 | D* Lite, for a map that changes. | M |
 | State lattice with generated motion primitives. | L |

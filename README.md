@@ -335,10 +335,12 @@ cd demuvo
 pip install -e . --group dev     # needs pip 25.1 or later
 pre-commit install
 python -m pytest
+pylint src tests
 ```
 
-The window tests need `libglfw3`, `libgl1` and `xvfb`, and are skipped where they are
-missing.
+The window tests need `libglfw3`, `libgl1` and `xvfb`, and the tests of the
+[C++ and Rust planner](docs/native.md) need `g++` and `cargo`; each is skipped where its
+tool is missing.
 
 Each part of the code is a folder under `src/demuvo/` (`world`, `models`, `costmap`,
 `sim`, `actors`, `sensing`, `planners`, `smoothers`, `controllers`, `nav`, `evaluation`, `run`,

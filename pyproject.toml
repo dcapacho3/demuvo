@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "demuvo"
-version = "0.0.1"
+version = "0.1.0"
 authors = [
   { name="David Capacho Parra", email="dcapacho3@gmail.com" },
 ]
@@ -14,7 +14,7 @@ requires-python = ">=3.12"
 dependencies = ["numpy", "robomath>=0.1.7", "fonttools>=4.40"]
 keywords = ["robotics", "simulator", "2d", "kinematics", "lidar", "odometry", "numpy"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -39,6 +39,7 @@ dev = [
   "pre-commit>=4.6.2",
   "pytest-cov>=7.1.0",
   "hypothesis>=6.100",
+  "pylint>=3",
   # Only the tests use it, to check our results against another library.
   "shapely>=2",
 ]
