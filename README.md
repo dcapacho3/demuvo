@@ -24,6 +24,18 @@ goal, drag an obstacle, and play the run.](docs/sandbox.gif)
 
 ## Installation
 
+On Debian 13 and Ubuntu 24.04, install the two `.deb` files from the release:
+
+```bash
+sudo apt install ./python3-robomath_*.deb ./demuvo_*.deb
+```
+
+This also installs the window libraries, the launcher entry, the icon, the man page and
+the examples (in `/usr/share/doc/demuvo/examples`). [docs/packaging.md](docs/packaging.md)
+explains how the files are built.
+
+From a clone, for development or other systems:
+
 ```bash
 pip install -e .
 sudo apt install libglfw3 libgl1      # the window; Ubuntu and Debian

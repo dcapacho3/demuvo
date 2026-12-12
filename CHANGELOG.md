@@ -28,6 +28,11 @@
   both (`docs/native.md`).
 - `demuvo new planner|smoother|controller NAME` writes a starter file that runs.
 
+**Install**
+
+- Debian packages for demuvo and robomath, built by `packaging/build-deb.sh` and tested by
+  `packaging/test-deb.sh` on Debian 13 and Ubuntu 24.04. `docs/packaging.md` explains each file.
+
 **Checks**
 
 - Pylint runs in CI, beside ruff and the tests at 100% coverage.

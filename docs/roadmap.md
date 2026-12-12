@@ -249,7 +249,7 @@ alone. Two items of the first plan moved to the next release, and two were not n
 | A Docker image for headless benchmarks. | S |
 | A GitHub Action that runs a benchmark file on every push. | S |
 | Command line subcommands: `run`, `bench`, `convert`, `list`, `verify`. | M |
-| Debian package and conda-forge. | M |
+| A PPA, so `apt install demuvo` works without a download; conda-forge. | M |
 
 ## Engineering
 
