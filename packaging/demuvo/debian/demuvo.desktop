@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=demuvo
+Comment=A small deterministic 2D world for robots
+Exec=demuvo %f
+Icon=demuvo
+Terminal=false
+Categories=Development;Science;Robotics;
+StartupWMClass=demuvo
+Keywords=robot;simulator;planner;lidar;

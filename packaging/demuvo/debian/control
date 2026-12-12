@@ -1,0 +1,40 @@
+# See packaging/robomath/debian/control for what each field means. Only the
+# differences are explained here.
+
+Source: demuvo
+Section: science
+Priority: optional
+Maintainer: David Capacho Parra <dcapacho3@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-python,
+ pybuild-plugin-pyproject,
+ python3-all,
+ python3-setuptools (>= 77.0.3),
+# demuvo needs robomath at build time too: dh_python3 looks for the installed
+# package to turn "robomath>=0.1.7" into a versioned Debian dependency.
+ python3-robomath (>= 0.1.7),
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/dcapacho3/demuvo
+
+# This is a program, not a library, so the binary package has the program's own
+# name and not the python3- prefix.
+Package: demuvo
+Architecture: all
+# The dependency list comes from pyproject.toml (numpy, robomath, fonttools).
+Depends: ${python3:Depends}, ${misc:Depends}
+# Recommends are installed by default but can be left out. The window needs
+# these two libraries; every command that opens no window works without them.
+Recommends: libglfw3, libgl1
+# Suggests are never installed on their own. A C++ or Rust plug-in needs a
+# compiler to build its shared library.
+Suggests: g++, cargo
+Description: Small deterministic 2D world for robots
+ A simulator for learning and testing robot algorithms. It has differential,
+ car and mecanum models, lidar, a costmap, planners (A*, Dijkstra, Theta*,
+ Hybrid A*, Dubins, Reeds-Shepp), controllers (pure pursuit, DWB, Stanley),
+ a window to edit worlds, and a benchmark that compares algorithms.
+ .
+ A run gives the same result every time. Your own planner, smoother or
+ controller can be a Python class, or a C++ or Rust function.

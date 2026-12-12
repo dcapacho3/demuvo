@@ -1,0 +1,39 @@
+# The control file names the source package and each binary package it builds.
+# Lines that start with # are comments; Debian tools skip them.
+
+# --- Source stanza: what is needed to BUILD the package -----------------------
+Source: robomath
+# Section and Priority place the package in the archive's lists.
+Section: python
+Priority: optional
+Maintainer: David Capacho Parra <dcapacho3@gmail.com>
+# Packages that must be installed on the build machine. debhelper-compat (= 13)
+# also picks the debhelper behaviour level, so no debian/compat file is needed.
+# dh-python and pybuild-plugin-pyproject let debhelper build a pyproject.toml
+# project. python3-setuptools is the build backend that pyproject.toml names.
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-python,
+ pybuild-plugin-pyproject,
+ python3-all,
+ python3-setuptools (>= 77.0.3),
+# The version of the Debian policy these files follow.
+Standards-Version: 4.7.0
+# Building needs no root, so dpkg-buildpackage may run it as a normal user
+# (under fakeroot, which fakes the owner of the files).
+Rules-Requires-Root: no
+Homepage: https://github.com/dcapacho3/robomath
+
+# --- Binary stanza: what the .deb file holds and needs to RUN -----------------
+# Debian names a Python library python3-<name>.
+Package: python3-robomath
+# "all" means the same file works on every CPU: the package is pure Python.
+Architecture: all
+# ${python3:Depends} comes from dh_python3, which reads the project's own
+# dependency list (numpy) and turns it into Debian package names.
+# ${misc:Depends} comes from the other debhelper tools.
+Depends: ${python3:Depends}, ${misc:Depends}
+Description: Maths of robot pose and motion
+ Rotations, quaternions and rigid transforms in 2D and 3D, on numpy arrays,
+ with batching through leading dimensions. The planners and controllers of
+ demuvo use it for every pose they handle.

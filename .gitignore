@@ -218,3 +218,6 @@ __marimo__/
 # Local work that stays off the repository: stress tests, timing scripts, design
 # notes and check output. Not part of the package.
 ignore/
+
+# Packages built by packaging/build-deb.sh
+dist-deb/

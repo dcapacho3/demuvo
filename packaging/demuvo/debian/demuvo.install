@@ -1,0 +1,5 @@
+# dh_install copies each line - a source path in the build tree, then the
+# folder in the package it goes to. The system's launcher reads this folder, so
+# a package does what `demuvo --install-desktop` does for one user. The icons
+# need a new name, so debian/rules installs them.
+debian/demuvo.desktop usr/share/applications

@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+# The rules file is a Makefile that dpkg-buildpackage runs. Each target is a step
+# of the build: build, install into debian/python3-robomath/, then pack the .deb.
+
+# The test suite needs packages (hypothesis, modern_robotics, scipy) that this
+# package does not need to run. The tests run in CI and before each release, and
+# test-deb.sh tests the finished package, so the build skips them.
+export PYBUILD_DISABLE=test
+
+# "dh" runs the whole standard sequence of steps. "--buildsystem=pybuild" says
+# the project is Python, and the pyproject plugin reads pyproject.toml. "--with
+# python3" adds dh_python3, which writes ${python3:Depends} and moves the files to
+# the folder every Python 3 version reads. Without it the package has no Depends.
+%:
+	dh $@ --with python3 --buildsystem=pybuild

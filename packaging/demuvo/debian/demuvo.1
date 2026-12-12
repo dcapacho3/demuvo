@@ -1,0 +1,50 @@
+.\" A manual page is written in roff. Debian policy asks for one for every program.
+.TH DEMUVO 1 "December 2026" "demuvo 0.1.0" "User commands"
+.SH NAME
+demuvo \- a small deterministic 2D world for robots
+.SH SYNOPSIS
+.B demuvo
+[\fIOPTION\fR]... [\fIWORLD\fR]
+.br
+.B demuvo bench
+\fIFILE\fR
+.br
+.B demuvo trace
+\fIWORLD\fR
+.br
+.B demuvo replay
+\fITRACE\fR
+.br
+.B demuvo new
+\fBplanner\fR|\fBsmoother\fR|\fBcontroller\fR \fINAME\fR
+.SH DESCRIPTION
+Opens a world file in the sandbox window, or a blank world. A run gives the same
+result every time.
+.SH OPTIONS
+.TP
+.B \-\-check
+Check the file and open nothing.
+.TP
+.B \-\-seeds \fIN\fR
+Open no window; run N seeds to the end and print a table.
+.TP
+.B \-\-verify\-determinism
+Open no window; run the world twice and name the first step at which a pose differs.
+.TP
+.B \-\-metrics [\fIFILE\fR]
+Write the run's key numbers as a CSV file when the window closes.
+.TP
+.B \-\-install\-desktop
+Add demuvo and its icon to the launcher of the current user, then exit. The
+Debian package does this for every user.
+.TP
+.B \-\-version
+Show the version and exit.
+.PP
+Run
+.B demuvo \-\-help
+for every option.
+.SH SEE ALSO
+The guides are in /usr/share/doc/demuvo, and at https://github.com/dcapacho3/demuvo.
+.SH AUTHOR
+David Capacho Parra.

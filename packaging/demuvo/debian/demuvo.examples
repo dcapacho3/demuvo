@@ -1,0 +1,7 @@
+# dh_installexamples puts each line inside /usr/share/doc/demuvo/examples/, so list the
+# folders and not "examples", which would give examples/examples/.
+examples/benchmarks
+examples/gazebo
+examples/native
+examples/plugins
+examples/worlds

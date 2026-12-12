@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+# See packaging/robomath/debian/rules. The suite needs shapely and hypothesis and
+# takes three minutes, so CI runs it and the build skips it.
+export PYBUILD_DISABLE=test
+
+%:
+	dh $@ --with python3 --buildsystem=pybuild
+
+# The launcher finds an icon by the name in the .desktop file ("demuvo"), but the
+# files in the source are named by size, so copy each one under the new name.
+execute_after_dh_auto_install:
+	for size in 32 64 128; do \
+	  install -D -m 644 src/demuvo/gui/assets/icon_$$size.png \
+	    debian/demuvo/usr/share/icons/hicolor/$${size}x$${size}/apps/demuvo.png; \
+	done
